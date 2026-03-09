@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI 身體質量指數計算機 - 專業建議版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 1);
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .advice-card {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="glass-card w-full max-w-2xl p-6 md:p-10">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-slate-800 mb-2">BMI 健康分析儀</h1>
+            <p class="text-slate-500">輸入您的數據，獲取量身定制的健康改善建議</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- 左側：輸入區 -->
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">身高 (cm)</label>
+                    <input type="number" id="height" placeholder="例如: 170" 
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">體重 (kg)</label>
+                    <input type="number" id="weight" placeholder="例如: 65" 
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all outline-none">
+                </div>
+
+                <button onclick="calculateBMI()" 
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition-all text-lg">
+                    分析健康狀態
+                </button>
+
+                <div class="p-4 bg-slate-50 rounded-xl">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase mb-2">BMI 分類標準</h3>
+                    <ul class="text-xs text-slate-500 space-y-1">
+                        <li class="flex justify-between"><span>體重過輕</span><span>< 18.5</span></li>
+                        <li class="flex justify-between text-indigo-600 font-bold"><span>健康體位</span><span>18.5 ~ 24</span></li>
+                        <li class="flex justify-between"><span>過重 / 肥胖</span><span>> 24</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 右側：結果與建議區 -->
+            <div id="result-section" class="hidden flex flex-col justify-center border-t md:border-t-0 md:border-l border-slate-100 pt-6 md:pt-0 md:pl-8">
+                <div class="text-center">
+                    <span class="text-sm text-slate-400">您的 BMI 指數</span>
+                    <div id="bmi-score" class="text-6xl font-black text-indigo-600 my-2">22.5</div>
+                    <div id="bmi-status" class="inline-block px-4 py-1 rounded-full text-sm font-bold mb-6">正常範圍</div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="advice-card p-4 bg-blue-50 rounded-xl border-l-4 border-blue-400">
+                        <h4 class="font-bold text-blue-800 text-sm mb-1">🍎 飲食建議</h4>
+                        <p id="diet-advice" class="text-slate-600 text-xs leading-relaxed"></p>
+                    </div>
+                    
+                    <div class="advice-card p-4 bg-green-50 rounded-xl border-l-4 border-green-400">
+                        <h4 class="font-bold text-green-800 text-sm mb-1">💪 運動指南</h4>
+                        <p id="exercise-advice" class="text-slate-600 text-xs leading-relaxed"></p>
+                    </div>
+
+                    <div class="advice-card p-4 bg-purple-50 rounded-xl border-l-4 border-purple-400">
+                        <h4 class="font-bold text-purple-800 text-sm mb-1">🌙 生活提醒</h4>
+                        <p id="lifestyle-advice" class="text-slate-600 text-xs leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            const h = document.getElementById('height').value;
+            const w = document.getElementById('weight').value;
+            const resultSection = document.getElementById('result-section');
+            const scoreEl = document.getElementById('bmi-score');
+            const statusEl = document.getElementById('bmi-status');
+            
+            const dietEl = document.getElementById('diet-advice');
+            const exerciseEl = document.getElementById('exercise-advice');
+            const lifestyleEl = document.getElementById('lifestyle-advice');
+
+            if (!h || !w || h <= 0 || w <= 0) {
+                const errorMsg = document.createElement('div');
+                return alert("請填寫正確的身高與體重數值。");
+            }
+
+            const bmi = (w / ((h / 100) ** 2)).toFixed(1);
+            scoreEl.innerText = bmi;
+            resultSection.classList.remove('hidden');
+
+            let data = {};
+
+            if (bmi < 18.5) {
+                data = {
+                    status: "體重過輕",
+                    color: "bg-yellow-100 text-yellow-700",
+                    diet: "應增加熱量攝取，優先選擇優質蛋白質（如魚、蛋、瘦肉）與全穀雜糧類。建議採取少量多餐的方式。",
+                    exercise: "以重量訓練為主，減少過量有氧。透過重訓刺激肌肉生長，改善體態。",
+                    lifestyle: "檢查是否有壓力過大或睡眠不足影響食慾，建議維持充足睡眠以利身體吸收營養。"
+                };
+            } else if (bmi >= 18.5 && bmi < 24) {
+                data = {
+                    status: "健康體位",
+                    color: "bg-green-100 text-green-700",
+                    diet: "維持目前的均衡飲食，多攝取原型食物。每日喝水量需達到體重(kg) x 30cc。",
+                    exercise: "建議每週進行 150 分鐘中強度運動，包含有氧運動與適度的肌力訓練。",
+                    lifestyle: "這是非常理想的狀態！請持續保持規律的作息，並定期進行全身健康檢查。"
+                };
+            } else if (bmi >= 24 && bmi < 27) {
+                data = {
+                    status: "過重",
+                    color: "bg-orange-100 text-orange-700",
+                    diet: "減少精緻醣類（含糖飲料、甜點）攝取。每餐增加蔬菜比例，利用纖維增加飽足感。",
+                    exercise: "增加有氧運動比例（快走、游泳、慢跑），每日步數目標設定在 8,000 步以上。",
+                    lifestyle: "減少久坐時間，每小時起身活動 5 分鐘。睡前 3 小時儘量避免進食。"
+                };
+            } else {
+                data = {
+                    status: "肥胖",
+                    color: "bg-red-100 text-red-700",
+                    diet: "建議執行飲食記錄。嚴格控制油脂與高熱量醬料，諮詢專業營養師進行減重餐盤規劃。",
+                    exercise: "先從低衝擊運動開始（如步行、水中運動），避免過重對膝關節造成傷害。",
+                    lifestyle: "建議前往家醫科進行代謝指標檢查（血壓、血糖、血脂），積極進行健康管理。"
+                };
+            }
+
+            statusEl.innerText = data.status;
+            statusEl.className = `inline-block px-4 py-1 rounded-full text-sm font-bold mb-6 ${data.color}`;
+            dietEl.innerText = data.diet;
+            exerciseEl.innerText = data.exercise;
+            lifestyleEl.innerText = data.lifestyle;
+        }
+    </script>
+</body>
+</html>
